@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: operyn_postgres
+    environment:
+      POSTGRES_USER: operyn
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: operyn
+    ports:
+      - "5432:5432"
+    volumes:
+      - operyn_postgres:/var/lib/postgresql
+    restart: on-failure
+
+  redis_cache:
+    image: redis:latest
+    container_name: operyn_redis
+    ports:
+      - "6378:6379"
+    volumes:
+      - operyn_redis:/var/lib/redis/data
+    restart: on-failure
+
+volumes:
+  operyn_postgres:
+  operyn_redis:
+
+networks:
+  default:
+    driver: bridge
