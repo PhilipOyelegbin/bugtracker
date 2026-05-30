@@ -5,6 +5,41 @@ import authRoute from "./auth.route.js";
 
 const router = Router();
 
+/**
+ * @swagger
+ * tags:
+ *   name: Health
+ *   description: API health check endpoint
+ */
+
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Check API health
+ *     description: Returns the health status of the API, including uptime and timestamp.
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: API is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: boolean
+ *                   example: true
+ *                 uptime:
+ *                   type: number
+ *                   example: 12345.67
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                   example: "2024-01-01T00:00:00Z"
+ *       500:
+ *         description: Internal server error
+ */
 router.get("/health", (req, res) => {
   res.json({
     status: true,
@@ -13,8 +48,8 @@ router.get("/health", (req, res) => {
   });
 });
 
-router.use("/departments", departmentRouter);
 router.use("/auth", authRoute);
+router.use("/departments", departmentRouter);
 router.use("/users", userRoute);
 
 export default router;

@@ -5,6 +5,7 @@ function log(type, message, ip) {
     console[type](
       `[${timestamp}] - [${type.toUpperCase()}] - ${message} - ${ip}`,
     );
+    return;
   }
 
   console[type](`[${timestamp}] - [${type.toUpperCase()}] - ${message}`);

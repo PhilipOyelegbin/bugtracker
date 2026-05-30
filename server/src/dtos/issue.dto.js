@@ -1,6 +1,6 @@
 import zod from "zod";
 
-export const CreateIssueDTO = zod.object({
+export const createIssueDTO = zod.object({
   title: zod.string().min(2).max(100),
   description: zod.string().min(2).max(200),
   status: zod
@@ -11,7 +11,7 @@ export const CreateIssueDTO = zod.object({
   attachments: zod.file().optional(),
 });
 
-export const UpdateIssueDTO = zod.object({
+export const updateIssueDTO = zod.object({
   title: zod.string().min(2).max(100).optional(),
   description: zod.string().min(2).max(200).optional(),
   status: zod

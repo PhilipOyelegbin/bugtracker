@@ -1,3 +1,4 @@
+import log from "../helpers/log.js";
 import {
   loginUserService,
   forgotPasswordService,
@@ -14,12 +15,13 @@ export async function loginUser(req, res) {
     }
 
     const { token } = await loginUserService({ email, password });
-    res.status(201).json({
+    log("info", `User logged in: ${email}`, req?.ip);
+    res.status(200).json({
       message: "Login successful",
       result: { token },
     });
   } catch (error) {
-    console.error("Login error:", error);
+    log("error", `${error.message || "Login error occurred"}`, req?.ip);
     res.status(500).json({ message: error.message });
   }
 }
@@ -31,12 +33,17 @@ export async function forgotPassword(req, res) {
     }
 
     await forgotPasswordService(req.body.email);
+    log("info", `Forgot password requested for: ${req.body.email}`, req?.ip);
     res.status(200).json({
       message:
         "If the email exists, password reset instructions have been sent",
     });
   } catch (error) {
-    console.error("Forgot password error:", error);
+    log(
+      "error",
+      `${error.message || "Forgot password error occurred"}`,
+      req?.ip,
+    );
     res.status(500).json({ message: error.message });
   }
 }
@@ -51,13 +58,19 @@ export async function resetPassword(req, res) {
     }
 
     await resetPasswordService({ token, password });
+    log("info", `Password reset successful for: ${req.body.email}`, req?.ip);
     res.status(200).json({ message: "Password reset successful" });
   } catch (error) {
-    console.error("Reset password error:", error);
+    log(
+      "error",
+      `${error.message || "Reset password error occurred"}`,
+      req?.ip,
+    );
     res.status(500).json({ message: error.message });
   }
 }
 
-export async function logout(req, res) {
-  // Implementation for logout
+export async function logoutUser(req, res) {
+  log("info", `User logged out: ${req.user.email}`, req?.ip);
+  res.status(200).json({ message: "Logout successful" });
 }

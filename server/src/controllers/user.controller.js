@@ -1,56 +1,72 @@
+import log from "../helpers/log.js";
 import {
   createUserService,
-  getUserByEmailService,
-  getUserByIdService,
+  getProfileService,
   updateUserService,
   deleteUserService,
+  getAllUserService,
+  getUserByIdService,
 } from "../services/user.service.js";
 
-export async function register(req, res) {
+export async function createUser(req, res) {
   try {
-    const { username, email, password } = req.body;
-    if (!username || !email || !password) {
-      return res
-        .status(400)
-        .json({ message: "Username, email, and password are required" });
+    const { username, email, password, role, departmentId } = req.body;
+    if (!username || !email || !password || !role || !departmentId) {
+      return res.status(400).json({ message: "All fields are required" });
     }
 
-    const user = await createUserService({ username, email, password });
+    const user = await createUserService({
+      username,
+      email,
+      password,
+      role,
+      departmentId,
+    });
+    log("info", `User registered: ${email}`, req?.ip);
     res.status(201).json({
       message: "User registered successfully",
       result: { id: user._id, username: user.username, email: user.email },
     });
   } catch (error) {
-    console.error("Registration error:", error);
+    log("error", `${error.message || "Registration error occurred"}`, req?.ip);
+    res.status(500).json({ message: error.message });
+  }
+}
+
+export async function getAllUsers(req, res) {
+  try {
+    const users = await getAllUserService();
+    res.status(200).json({
+      message: "Users retrieved successfully",
+      result: { users },
+    });
+  } catch (error) {
+    log("error", `${error.message || "Get all users error occurred"}`, req?.ip);
     res.status(500).json({ message: error.message });
   }
 }
 
 export async function getProfile(req, res) {
   try {
-    if (!req.user || !req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const user = await getUserByIdService(req.user._id);
+    const user = await getProfileService(req.user.sub);
     res.status(200).json({
       message: "User profile retrieved successfully",
       result: { user },
     });
   } catch (error) {
-    console.error("Get profile error:", error);
+    log("error", `${error.message || "Get profile error occurred"}`, req?.ip);
     res.status(500).json({ message: error.message });
   }
 }
 
-export async function getProfileByEmail(req, res) {
+export async function getUserById(req, res) {
   try {
-    const { email } = req.params;
-    if (!email) {
-      return res.status(400).json({ message: "Email is required" });
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json({ message: "User ID is required" });
     }
 
-    const user = await getUserByEmailService(email);
+    const user = await getUserByIdService(id);
     res.status(200).json({
       message: "User profile retrieved successfully",
       result: {
@@ -62,30 +78,40 @@ export async function getProfileByEmail(req, res) {
       },
     });
   } catch (error) {
-    console.error("Get profile by email error:", error);
+    log(
+      "error",
+      `${error.message || "Get user by ID error occurred"}`,
+      req?.ip,
+    );
     res.status(500).json({ message: error.message });
   }
 }
 
-export async function updateProfile(req, res) {
+export async function updateUser(req, res) {
   try {
-    if (!req.user || !req.user._id) {
-      return res.status(401).json({ message: "Unauthorized" });
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json({ message: "User ID is required" });
     }
-
     const updateData = {};
     if (req.body.username) updateData.username = req.body.username;
     if (req.body.email) updateData.email = req.body.email;
     if (req.body.password) updateData.password = req.body.password;
     if (req.body.role) updateData.role = req.body.role;
+    if (req.body.departmentId) updateData.departmentId = req.body.departmentId;
 
-    const updatedUser = await updateUserService(req.user._id, updateData);
+    const updatedUser = await updateUserService(id, updateData);
+    log("info", `User updated: ${updatedUser.email}`, req?.ip);
     res.status(200).json({
       message: "User profile updated successfully",
-      result: { updateData },
+      result: { updatedUser },
     });
   } catch (error) {
-    console.error("Update profile error:", error);
+    log(
+      "error",
+      `${error.message || "Update profile error occurred"}`,
+      req?.ip,
+    );
     res.status(500).json({ message: error.message });
   }
 }
@@ -98,12 +124,13 @@ export async function deleteUser(req, res) {
     }
 
     const user = await deleteUserService(id);
+    log("info", `User deleted: ${user.email}`, req?.ip);
     res.status(200).json({
       message: "User deleted successfully",
       result: { user },
     });
   } catch (error) {
-    console.error("Delete user error:", error);
+    log("error", `${error.message || "Delete user error occurred"}`, req?.ip);
     res.status(500).json({ message: error.message });
   }
 }

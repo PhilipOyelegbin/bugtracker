@@ -1,5 +1,50 @@
 import { EntitySchema } from "typeorm";
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     User:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *           example: "123e4567-e89b-12d3-a456-426614174000"
+ *         username:
+ *           type: string
+ *           example: "John Doe"
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: "john.doe@example.com"
+ *         role:
+ *           type: string
+ *           enum: ["USER", "SUPPORT", "ADMIN"]
+ *           default: "USER"
+ *         staffId:
+ *           type: string
+ *           example: "STF-001"
+ *         resetToken:
+ *           type: string
+ *           nullable: true
+ *           example: "abcdef123456"
+ *         resetExpireIn:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           example: "2023-01-01T00:00:00.000Z"
+ *         department:
+ *           $ref: "#/components/schemas/Department"
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           example: "2023-01-01T00:00:00.000Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           example: "2023-01-01T00:00:00.000Z"
+ */
 export const userEntity = new EntitySchema({
   name: "User",
   tableName: "users",

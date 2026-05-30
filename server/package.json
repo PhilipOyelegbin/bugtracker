@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
-    "build": "eslint . --ext .js",
+    "lint": "eslint .",
+    "build": "pnpm run lint",
     "start": "node index.js",
     "dc:up": "sudo docker compose up -d",
     "dc:down": "sudo docker compose down",
@@ -26,11 +27,16 @@
     "pg": "^8.21.0",
     "postmark": "^4.0.7",
     "reflect-metadata": "^0.2.2",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1",
     "typeorm": "^1.0.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^25.9.1",
+    "eslint": "^10.4.0",
+    "globals": "^17.6.0",
     "nodemon": "^3.1.14"
   }
 }

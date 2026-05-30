@@ -11,12 +11,14 @@ export const createDepartmentService = async (departmentData) => {
     throw new Error("Department name already exists");
   }
 
-  const department = new Department(departmentData);
+  departmentData.name = departmentData.name.toUpperCase();
+
+  const department = departmentRepo.create(departmentData);
   return await departmentRepo.save(department);
 };
 
 export const getAllDepartmentsService = async () => {
-  return await departmentRepo.find();
+  return await departmentRepo.find({});
 };
 
 export const getDepartmentByIdService = async (id) => {
