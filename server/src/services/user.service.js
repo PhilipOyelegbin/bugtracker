@@ -1,7 +1,10 @@
 import { AppDataSource } from "../configs/db.config.js";
 import { userEntity } from "../entities/user.entity.js";
 import { createStaffId } from "../helpers/generateId.js";
+import { createToken } from "../helpers/generateToken.js";
 import * as argon from "argon2";
+import sendMail from "../configs/mail.config.js";
+import { env } from "../configs/env.config.js";
 
 const userRepo = AppDataSource.getRepository(userEntity);
 
@@ -10,7 +13,9 @@ export const createUserService = async (userData) => {
     where: { email: userData.email.toLowerCase() },
   });
   if (existingUser) {
-    throw new Error("Email already in use", { status: 400 });
+    const err = new Error("Email already in use");
+    err.status = 400;
+    throw err;
   }
   const passwordHash = await argon.hash(userData.password);
   const staffId = createStaffId();
@@ -22,7 +27,25 @@ export const createUserService = async (userData) => {
     staffId,
     department: { id: userData.departmentId },
   });
-  return await userRepo.save(user);
+
+  // create a one-time token for user to set their password (avoid sending plaintext password)
+  user.resetToken = createToken();
+  user.resetExpireIn = new Date(Date.now() + 3600000); // 1 hour
+
+  const saved = await userRepo.save(user);
+
+  const message = `
+  <p>Dear ${saved.username},</p>
+  <p>Welcome to the team!</p>
+  <p>Your account has been created successfully.</p>
+  <p>Please set your password using the link below:</p>
+  <p><a href="${env.APP_URL}/set-password?token=${saved.resetToken}">Set Password</a></p>
+  <p>This link expires in 1 hour.</p>
+  <p>Best regards</p>
+  `;
+
+  await sendMail(saved.email, "Onboarding Mail", message);
+  return saved;
 };
 
 export const getAllUserService = async () => {
@@ -36,7 +59,9 @@ export const getUserByIdService = async (id) => {
     relations: { department: true },
   });
   if (!user) {
-    throw new Error("User not found", { status: 404 });
+    const err = new Error("User not found");
+    err.status = 404;
+    throw err;
   }
 
   return user;
@@ -48,7 +73,9 @@ export const getProfileService = async (id) => {
     relations: { department: true },
   });
   if (!user) {
-    throw new Error("User not found", { status: 404 });
+    const err = new Error("User not found");
+    err.status = 404;
+    throw err;
   }
 
   return user;
@@ -60,7 +87,9 @@ export const updateUserService = async (id, updateData) => {
     relations: { department: true },
   });
   if (!existingUser) {
-    throw new Error("User not found", { status: 404 });
+    const err = new Error("User not found");
+    err.status = 404;
+    throw err;
   }
 
   if (updateData.email) {
@@ -86,7 +115,9 @@ export const updateUserService = async (id, updateData) => {
 export const deleteUserService = async (id) => {
   const user = await userRepo.findOne({ where: { id } });
   if (!user) {
-    throw new Error("User not found", { status: 404 });
+    const err = new Error("User not found");
+    err.status = 404;
+    throw err;
   }
 
   return await userRepo.remove(user);

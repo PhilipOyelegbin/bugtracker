@@ -9,6 +9,8 @@ import {
 } from "../controllers/user.controller.js";
 import verifyAuth from "../middleware/auth.middleware.js";
 import accessControl from "../middleware/accessControl.middleware.js";
+import { createUserDTO, updateUserDTO } from "../dtos/user.dto.js";
+import validateSchema from "../middleware/validateSchema.middleware.js";
 
 const userRoute = Router();
 
@@ -76,7 +78,13 @@ const userRoute = Router();
  *       500:
  *         description: Internal server error
  */
-userRoute.post("/", verifyAuth(), accessControl(["ADMIN"]), createUser);
+userRoute.post(
+  "/",
+  verifyAuth(),
+  accessControl(["ADMIN"]),
+  validateSchema(createUserDTO),
+  createUser,
+);
 
 /**
  * @swagger
@@ -271,7 +279,13 @@ userRoute.get(
  *       500:
  *         description: Internal server error
  */
-userRoute.patch("/:id", verifyAuth(), accessControl(["ADMIN"]), updateUser);
+userRoute.patch(
+  "/:id",
+  verifyAuth(),
+  accessControl(["ADMIN"]),
+  validateSchema(updateUserDTO),
+  updateUser,
+);
 
 /**
  * @swagger

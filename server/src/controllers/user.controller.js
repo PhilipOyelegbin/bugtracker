@@ -24,12 +24,14 @@ export async function createUser(req, res) {
     });
     log("info", `User registered: ${email}`, req?.ip);
     res.status(201).json({
-      message: "User registered successfully",
-      result: { id: user._id, username: user.username, email: user.email },
+      message: "Email has been sent to the user with their credentials",
+      result: { id: user.id, username: user.username, email: user.email },
     });
   } catch (error) {
     log("error", `${error.message || "Registration error occurred"}`, req?.ip);
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -42,7 +44,9 @@ export async function getAllUsers(req, res) {
     });
   } catch (error) {
     log("error", `${error.message || "Get all users error occurred"}`, req?.ip);
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -55,7 +59,9 @@ export async function getProfile(req, res) {
     });
   } catch (error) {
     log("error", `${error.message || "Get profile error occurred"}`, req?.ip);
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -74,7 +80,7 @@ export async function getUserById(req, res) {
         username: user.username,
         email: user.email,
         role: user.role,
-        department: user.department.name,
+        department: user.department?.name,
       },
     });
   } catch (error) {
@@ -83,7 +89,9 @@ export async function getUserById(req, res) {
       `${error.message || "Get user by ID error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -112,7 +120,9 @@ export async function updateUser(req, res) {
       `${error.message || "Update profile error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -131,6 +141,8 @@ export async function deleteUser(req, res) {
     });
   } catch (error) {
     log("error", `${error.message || "Delete user error occurred"}`, req?.ip);
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }

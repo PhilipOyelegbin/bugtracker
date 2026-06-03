@@ -8,6 +8,7 @@ import router from "./src/routes/route.js";
 import { connectDB } from "./src/configs/db.config.js";
 import seed from "./src/seed/seed.js";
 import log from "./src/helpers/log.js";
+import errorHandler from "./src/middleware/error.middleware.js";
 
 async function startServer() {
   try {
@@ -21,20 +22,42 @@ async function startServer() {
     };
 
     app.use(cors(corsOptions));
-    app.use(helmet());
-    app.use(express.json());
-    app.use(express.urlencoded({ extended: true }));
-
-    app.use("/api/v1", router);
     app.use(
-      "/swagger/index.html",
+      helmet({
+        contentSecurityPolicy: {
+          directives: {
+            ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+            "img-src": ["'self'", "data:", "validator.swagger.io"],
+            "script-src": [
+              "'self'",
+              "'unsafe-inline'",
+              "https://cloudflare.com",
+            ],
+            "style-src": [
+              "'self'",
+              "'unsafe-inline'",
+              "https://cloudflare.com",
+            ],
+          },
+        },
+        crossOriginEmbedderPolicy: false, // Prevents blocking local Swagger worker scripts
+        crossOriginResourcePolicy: { policy: "cross-origin" },
+      }),
+    );
+    app.use(express.json());
+
+    app.use(
+      "/swagger-docs",
       swaggerUi.serve,
       swaggerUi.setup(swaggerSpec, swaggerUiOptions),
     );
-
+    app.use("/api/v1", router);
     app.get("/", (req, res) => {
       res.json({ message: "Welcome to Operyn API" });
     });
+
+    app.use(express.urlencoded({ extended: true }));
+    app.use(errorHandler);
 
     app.listen(env.PORT, () => {
       log("info", `Server is running on port ${env.PORT}`);

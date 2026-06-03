@@ -26,7 +26,9 @@ export async function createDepartment(req, res) {
       `${error.message || "Create department error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -43,7 +45,9 @@ export async function getAllDepartments(req, res) {
       `${error.message || "Get all departments error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -65,7 +69,9 @@ export async function getDepartmentById(req, res) {
       `${error.message || "Get department by ID error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -92,7 +98,9 @@ export async function updateDepartment(req, res) {
       `${error.message || "Update department error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -114,6 +122,8 @@ export async function deleteDepartment(req, res) {
       `${error.message || "Delete department error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }

@@ -8,7 +8,9 @@ export const createDepartmentService = async (departmentData) => {
     where: { name: departmentData.name.toUpperCase() },
   });
   if (existingDepartment) {
-    throw new Error("Department name already exists");
+    const err = new Error("Department name already exists");
+    err.status = 400;
+    throw err;
   }
 
   departmentData.name = departmentData.name.toUpperCase();
@@ -24,7 +26,9 @@ export const getAllDepartmentsService = async () => {
 export const getDepartmentByIdService = async (id) => {
   const department = await departmentRepo.findOne({ where: { id } });
   if (!department) {
-    throw new Error("Department not found");
+    const err = new Error("Department not found");
+    err.status = 404;
+    throw err;
   }
   return department;
 };
@@ -32,14 +36,18 @@ export const getDepartmentByIdService = async (id) => {
 export const updateDepartmentService = async (id, updateData) => {
   const existingDepartment = await departmentRepo.findOne({ where: { id } });
   if (!existingDepartment) {
-    throw new Error("Department not found");
+    const err = new Error("Department not found");
+    err.status = 404;
+    throw err;
   }
   if (updateData.name && updateData.name !== existingDepartment.name) {
     const nameExists = await departmentRepo.findOne({
       where: { name: updateData.name.toUpperCase() },
     });
     if (nameExists) {
-      throw new Error("Department name already exists");
+      const err = new Error("Department name already exists");
+      err.status = 400;
+      throw err;
     }
   }
 
@@ -50,7 +58,9 @@ export const updateDepartmentService = async (id, updateData) => {
 export const deleteDepartmentService = async (id) => {
   const department = await departmentRepo.findOne({ where: { id } });
   if (!department) {
-    throw new Error("Department not found");
+    const err = new Error("Department not found");
+    err.status = 404;
+    throw err;
   }
   await departmentRepo.remove(department);
 };

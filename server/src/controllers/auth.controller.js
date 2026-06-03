@@ -3,6 +3,7 @@ import {
   loginUserService,
   forgotPasswordService,
   resetPasswordService,
+  logoutUserService,
 } from "../services/auth.service.js";
 
 export async function loginUser(req, res) {
@@ -15,14 +16,17 @@ export async function loginUser(req, res) {
     }
 
     const { token } = await loginUserService({ email, password });
+
     log("info", `User logged in: ${email}`, req?.ip);
     res.status(200).json({
       message: "Login successful",
       result: { token },
     });
   } catch (error) {
-    log("error", `${error.message || "Login error occurred"}`, req?.ip);
-    res.status(500).json({ message: error.message });
+    log("error", `${error?.message || "Login error occurred"}`, req?.ip);
+    res.status(error.status || error.statusCode || 500).json({
+      message: error?.message,
+    });
   }
 }
 
@@ -44,7 +48,9 @@ export async function forgotPassword(req, res) {
       `${error.message || "Forgot password error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
@@ -66,11 +72,26 @@ export async function resetPassword(req, res) {
       `${error.message || "Reset password error occurred"}`,
       req?.ip,
     );
-    res.status(500).json({ message: error.message });
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
   }
 }
 
 export async function logoutUser(req, res) {
-  log("info", `User logged out: ${req.user.email}`, req?.ip);
-  res.status(200).json({ message: "Logout successful" });
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) {
+      return res.status(400).json({ message: "Token is required for logout" });
+    }
+
+    await logoutUserService(token, req.user.sub);
+    log("info", `User logged out: ${req.user.email}`, req?.ip);
+    res.status(200).json({ message: "Logout successful" });
+  } catch (error) {
+    log("error", `Logout error occurred: ${error.message}`, req?.ip);
+    res.status(error.status || error.statusCode || 500).json({
+      message: error.message,
+    });
+  }
 }

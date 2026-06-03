@@ -9,9 +9,9 @@ import validateSchema from "../middleware/validateSchema.middleware.js";
 import {
   forgotPasswordDTO,
   loginDTO,
-  logoutDTO,
   resetPasswordDTO,
 } from "../dtos/auth.dto.js";
+import verifyAuth from "../middleware/auth.middleware.js";
 
 const authRoute = Router();
 
@@ -149,16 +149,8 @@ const authRoute = Router();
  *     summary: User logout
  *     description: Logout the user and invalidate their token.
  *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               token:
- *                 type: string
- *                 example: "jwt_token_here"
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Successful logout
@@ -175,21 +167,26 @@ const authRoute = Router();
  *                   example: "Logout successful"
  *       400:
  *         description: Bad request (e.g., validation errors)
+ *       401:
+ *         description: Unauthorized (e.g., invalid token)
  *       500:
  *         description: Internal server error
  */
 
 authRoute.post("/login", validateSchema(loginDTO), loginUser);
+
 authRoute.post(
   "/forgot-password",
   validateSchema(forgotPasswordDTO),
   forgotPassword,
 );
+
 authRoute.post(
   "/reset-password",
   validateSchema(resetPasswordDTO),
   resetPassword,
 );
-authRoute.post("/logout", validateSchema(logoutDTO), logoutUser);
+
+authRoute.post("/logout", verifyAuth(), logoutUser);
 
 export default authRoute;

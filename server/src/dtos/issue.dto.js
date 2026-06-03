@@ -1,28 +1,63 @@
 import zod from "zod";
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf"];
+
 export const createIssueDTO = zod.object({
   title: zod.string().min(2).max(100),
   description: zod.string().min(2).max(200),
   status: zod
-    .string()
-    .enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"])
+    .enum([
+      "OPEN",
+      "IN_PROGRESS",
+      "AWAITING_USER_FEEDBACK",
+      "ON_HOLD",
+      "ESCALATED",
+      "ANSWERED",
+      "RESOLVED",
+      "CLOSED",
+    ])
     .default("OPEN"),
-  priority: zod.string().enum(["LOW", "MEDIUM", "HIGH"]).default("LOW"),
-  attachments: zod.file().optional(),
+  priority: zod.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
+  attachments: zod
+    .array(
+      zod
+        .object({
+          size: zod.number(),
+          mimetype: zod.string(),
+        })
+        .refine(
+          (file) => file.size <= MAX_FILE_SIZE,
+          "Each file must be smaller than 10 MB",
+        )
+        .refine(
+          (file) => ALLOWED_TYPES.includes(file.mimetype),
+          "Invalid file type",
+        ),
+    )
+    .min(1, "Upload at least one file")
+    .max(5, "You can upload at most 5 files")
+    .optional(),
 });
 
 export const updateIssueDTO = zod.object({
   title: zod.string().min(2).max(100).optional(),
   description: zod.string().min(2).max(200).optional(),
   status: zod
-    .string()
-    .enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"])
-    .default("OPEN")
+    .enum([
+      "OPEN",
+      "IN_PROGRESS",
+      "AWAITING_USER_FEEDBACK",
+      "ON_HOLD",
+      "ESCALATED",
+      "ANSWERED",
+      "RESOLVED",
+      "CLOSED",
+    ])
     .optional(),
-  priority: zod
-    .string()
-    .enum(["LOW", "MEDIUM", "HIGH"])
-    .default("LOW")
-    .optional(),
-  attachments: zod.file().optional(),
+  priority: zod.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
+});
+
+export const assignIssueDTO = zod.object({
+  assigneeId: zod.string().min(2).max(200).optional(),
 });

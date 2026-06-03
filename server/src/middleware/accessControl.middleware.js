@@ -12,14 +12,23 @@ const accessControl = (allowedRoles) => {
     }
 
     const user = await userRepo.findOne({ where: { id: req.user.sub } });
+    if (!user) {
+      return res.status(401).json({ message: "Unauthorized: user not found" });
+    }
+
+    if (!user.role) {
+      return res
+        .status(403)
+        .json({ message: "Access denied: no role assigned" });
+    }
 
     if (allowedRoles.includes(user.role)) {
-      next();
-    } else {
-      res
-        .status(403)
-        .json({ message: "Access denied: insufficient permissions" });
+      return next();
     }
+
+    return res
+      .status(403)
+      .json({ message: "Access denied: insufficient permissions" });
   };
 };
 

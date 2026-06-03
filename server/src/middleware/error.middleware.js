@@ -1,8 +1,12 @@
-const errorHandler = (err, req, res) => {
-  console.error(err.stack);
-  res
-    .status(err.status)
-    .json({ error: err.message || "Internal Server Error" });
+import log from "../helpers/log.js";
+
+const errorHandler = (err, req, res, next) => {
+  void next;
+  const status = err?.statusCode || err?.status || 500;
+  log("error", `${err?.message || "Internal Server Error"}`, req?.ip);
+  return res.status(status).json({
+    message: err?.message || "Internal Server Error",
+  });
 };
 
 export default errorHandler;

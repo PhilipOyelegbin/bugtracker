@@ -5,7 +5,7 @@ import { env } from "./env.config.js";
 export const AppDataSource = new DataSource({
   type: "postgres",
   host: env.DB_HOST,
-  port: Number(env.DB_PORT),
+  port: env.DB_PORT,
   username: env.DB_USER,
   password: env.DB_PASS,
   database: env.DB_NAME,
