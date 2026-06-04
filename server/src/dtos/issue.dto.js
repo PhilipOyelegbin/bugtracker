@@ -1,7 +1,13 @@
 import zod from "zod";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf"];
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+  "video/mp4",
+  "video/quicktime",
+];
 
 export const createIssueDTO = zod.object({
   title: zod.string().min(2).max(100),
@@ -11,6 +17,7 @@ export const createIssueDTO = zod.object({
       "OPEN",
       "IN_PROGRESS",
       "AWAITING_USER_FEEDBACK",
+      "USER_REPLY",
       "ON_HOLD",
       "ESCALATED",
       "ANSWERED",
@@ -35,7 +42,6 @@ export const createIssueDTO = zod.object({
           "Invalid file type",
         ),
     )
-    .min(1, "Upload at least one file")
     .max(5, "You can upload at most 5 files")
     .optional(),
 });
@@ -48,6 +54,7 @@ export const updateIssueDTO = zod.object({
       "OPEN",
       "IN_PROGRESS",
       "AWAITING_USER_FEEDBACK",
+      "USER_REPLY",
       "ON_HOLD",
       "ESCALATED",
       "ANSWERED",

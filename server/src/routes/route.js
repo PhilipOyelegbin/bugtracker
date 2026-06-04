@@ -3,6 +3,7 @@ import departmentRouter from "./department.route.js";
 import userRoute from "./user.route.js";
 import authRoute from "./auth.route.js";
 import issueRouter from "./issue.route.js";
+import responseRouter from "./response.route.js";
 
 const router = Router();
 
@@ -53,5 +54,6 @@ router.use("/auth", authRoute);
 router.use("/departments", departmentRouter);
 router.use("/users", userRoute);
 router.use("/issues", issueRouter);
+router.use("/responses", responseRouter);
 
 export default router;

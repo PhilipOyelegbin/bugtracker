@@ -8,7 +8,7 @@ const verifyAuth = () => {
     if (!token) {
       return res
         .status(401)
-        .json({ message: "Unauthorized: no token provided" });
+        .json({ status: false, message: "Unauthorized: no token provided" });
     }
 
     try {
@@ -16,15 +16,16 @@ const verifyAuth = () => {
       if (isBlacklisted) {
         return res
           .status(401)
-          .json({ message: "Unauthorized: token is revoked." });
+          .json({ status: false, message: "Unauthorized: token is revoked." });
       }
       const decoded = jwt.verify(token, env.JWT_SECRET);
       req.user = decoded;
       next();
     } catch (error) {
-      return res
-        .status(401)
-        .json({ message: error?.message || "Unauthorized: invalid token" });
+      return res.status(401).json({
+        status: false,
+        message: error?.message || "Unauthorized: invalid token",
+      });
     }
   };
 };

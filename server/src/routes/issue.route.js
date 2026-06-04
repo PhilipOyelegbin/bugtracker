@@ -298,7 +298,7 @@ issueRouter.get("/:id", verifyAuth(), getIssueById);
  *                 example: "LOW"
  *               status:
  *                 type: enum
- *                 enum: [OPEN, IN_PROGRESS, AWAITING_USER_FEEDBACK, ON_HOLD, ESCALATED, ANSWERED, RESOLVED, CLOSED]
+ *                 enum: [OPEN, IN_PROGRESS, AWAITING_USER_FEEDBACK, USER_REPLY, ON_HOLD, ESCALATED, ANSWERED, RESOLVED, CLOSED]
  *                 example: "OPEN"
  *     responses:
  *       200:

@@ -80,6 +80,7 @@ export const issueEntity = new EntitySchema({
         "OPEN",
         "IN_PROGRESS",
         "AWAITING_USER_FEEDBACK",
+        "USER_REPLY",
         "ON_HOLD",
         "ESCALATED",
         "ANSWERED",
@@ -90,9 +91,9 @@ export const issueEntity = new EntitySchema({
     },
     attachments: {
       type: "simple-array",
+      nullable: true,
       items: {
         type: "string",
-        nullable: true,
       },
     },
     createdAt: {

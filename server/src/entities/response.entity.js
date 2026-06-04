@@ -55,9 +55,9 @@ export const responseEntity = new EntitySchema({
     },
     attachments: {
       type: "simple-array",
+      nullable: true,
       items: {
         type: "string",
-        nullable: true,
       },
     },
     createdAt: {

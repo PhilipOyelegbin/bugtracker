@@ -13,7 +13,7 @@ const validateSchema = (schema) => {
           path: issue.path,
           message: issue.message,
         }));
-        return res.status(400).json({ errors });
+        return res.status(400).json({ status: false, errors });
       }
       next(error);
     }
