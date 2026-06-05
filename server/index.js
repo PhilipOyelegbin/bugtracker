@@ -9,11 +9,13 @@ import { connectDB } from "./src/configs/db.config.js";
 import seed from "./src/seed/seed.js";
 import log from "./src/helpers/log.js";
 import errorHandler from "./src/middleware/error.middleware.js";
+import { notificationTask } from "./src/helpers/cron.js";
 
 async function startServer() {
   try {
     await connectDB();
     await seed();
+    await notificationTask.start();
     const app = express();
     const corsOptions = {
       origin: env.ALLOWED_ORIGINS.split(","),

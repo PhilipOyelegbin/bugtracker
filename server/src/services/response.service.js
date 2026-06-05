@@ -2,6 +2,7 @@ import { responseEntity } from "../entities/response.entity.js";
 import { userEntity } from "../entities/user.entity.js";
 import { issueEntity } from "../entities/issue.entity.js";
 import { AppDataSource } from "../configs/db.config.js";
+import { createMessageQueue } from "../configs/rabbitmq.config.js";
 
 const responseRepo = AppDataSource.getRepository(responseEntity);
 const userRepo = AppDataSource.getRepository(userEntity);
@@ -29,6 +30,7 @@ export async function createResponseService(userId, bodyData) {
       ...existingIssue,
       status: "USER_REPLY",
     });
+    await createMessageQueue(JSON.stringify(newResponse));
   } else {
     await issueRepo.save({
       ...existingIssue,

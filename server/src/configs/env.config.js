@@ -28,4 +28,6 @@ export const env = {
   BUCKET_SECRET_KEY: process.env.BUCKET_SECRET_KEY,
   BUCKET_NAME: process.env.BUCKET_NAME,
   BUCKET_PUBLIC_ENDPOINT: process.env.BUCKET_PUBLIC_ENDPOINT,
+  SLACK_WEBHOOK_URL: process.env.SLACK_WEBHOOK_URL,
+  RABBITMQ_URL: process.env.RABBITMQ_URL,
 };

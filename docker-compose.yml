@@ -21,6 +21,14 @@ services:
       - operyn_redis:/var/lib/redis/data
     restart: on-failure
 
+  rabbitmq:
+    image: rabbitmq:management-alpine
+    container_name: operyn_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: on-failure
+
 volumes:
   operyn_postgres:
   operyn_redis:

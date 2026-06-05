@@ -1,4 +1,5 @@
 import { AppDataSource } from "../configs/db.config.js";
+import { createMessageQueue } from "../configs/rabbitmq.config.js";
 import { issueEntity } from "../entities/issue.entity.js";
 import { createIssueId } from "../helpers/generateId.js";
 import paginate from "../helpers/pagination.js";
@@ -12,6 +13,8 @@ export const createIssueService = async (userId, data) => {
     issueId,
     reporter: { id: userId },
   });
+
+  await createMessageQueue(JSON.stringify(issue));
 
   return await issueRepo.save(issue);
 };
