@@ -1,39 +1,43 @@
-import { responseEntity } from "../entities/response.entity.js";
-import { userEntity } from "../entities/user.entity.js";
-import { issueEntity } from "../entities/issue.entity.js";
-import { AppDataSource } from "../configs/db.config.js";
 import { createMessageQueue } from "../configs/rabbitmq.config.js";
-
-const responseRepo = AppDataSource.getRepository(responseEntity);
-const userRepo = AppDataSource.getRepository(userEntity);
-const issueRepo = AppDataSource.getRepository(issueEntity);
+import { responseRepo, ticketRepo, userRepo } from "../repository/index.js";
 
 export async function createResponseService(userId, bodyData) {
-  const existingIssue = await issueRepo.findOne({
-    where: { id: bodyData.issueId },
+  const existingTicket = await ticketRepo.findOne({
+    where: { id: bodyData.ticketId },
+    relations: { department: true },
   });
-  if (!existingIssue) {
-    let error = new Error("Issue does not exist");
+  if (!existingTicket) {
+    let error = new Error("Ticket does not exist");
     error.status = 404;
     throw error;
   }
 
   const newResponse = responseRepo.create({
     ...bodyData,
-    issue: { id: bodyData.issueId },
+    ticket: { id: bodyData.ticketId },
     responder: { id: userId },
   });
 
-  const user = await userRepo.findOne({ where: { id: userId } });
-  if (user && user.role === "USER") {
-    await issueRepo.save({
-      ...existingIssue,
+  const user = await userRepo.findOne({
+    where: { id: userId },
+    relations: { role: true, department: true },
+  });
+  if (user && user.department.id !== existingTicket.department.id) {
+    let error = new Error(
+      "Ticket is not in your department, you cannot respond to it",
+    );
+    error.status = 403;
+    throw error;
+  }
+  if (user && user.role.name === "EMPLOYEE") {
+    await ticketRepo.save({
+      ...existingTicket,
       status: "USER_REPLY",
     });
     await createMessageQueue(JSON.stringify(newResponse));
   } else {
-    await issueRepo.save({
-      ...existingIssue,
+    await ticketRepo.save({
+      ...existingTicket,
       status: "ANSWERED",
     });
   }
@@ -41,10 +45,10 @@ export async function createResponseService(userId, bodyData) {
   return await responseRepo.save(newResponse);
 }
 
-export async function getResponseService(issueId) {
+export async function getResponseService(ticketId) {
   return await responseRepo.find({
-    where: { issue: { id: issueId } },
+    where: { ticket: { id: ticketId } },
     loadEagerRelations: true,
-    relations: { issue: true, responder: true },
+    relations: { ticket: { department: true }, responder: true },
   });
 }

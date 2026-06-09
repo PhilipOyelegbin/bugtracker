@@ -1,10 +1,10 @@
 import amqp from "amqplib";
-import { env } from "./env.config.js";
+import env from "./env.config.js";
 
 export async function createMessageQueue(msg) {
   const connection = await amqp.connect(env.RABBITMQ_URL);
   const channel = await connection.createChannel();
-  const queue = "New Issue Alert";
+  const queue = "New Ticket Alert";
 
   await channel.assertQueue(queue, {
     durable: true,
@@ -22,7 +22,7 @@ export async function consumeMessageQueue() {
   let message;
   const connection = await amqp.connect(env.RABBITMQ_URL);
   const channel = await connection.createChannel();
-  const queue = "New Issue Alert";
+  const queue = "New Ticket Alert";
 
   await channel.assertQueue(queue, {
     durable: true,

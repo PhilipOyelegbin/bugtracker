@@ -1,9 +1,9 @@
 import cron from "node-cron";
-import { sendIssueNotification } from "../services/notification.service.js";
+import { sendTicketNotification } from "../services/notification.service.js";
 
 export const notificationTask = cron.schedule(
   "15 * * * * *",
-  sendIssueNotification,
+  sendTicketNotification,
   {
     scheduled: true,
     timezone: "Africa/Lagos",

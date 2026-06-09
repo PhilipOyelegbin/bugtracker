@@ -9,7 +9,7 @@ const ALLOWED_TYPES = [
   "video/quicktime",
 ];
 
-export const createIssueDTO = zod.object({
+export const createTicketDTO = zod.object({
   title: zod.string().min(2).max(100),
   description: zod.string().min(2).max(200),
   status: zod
@@ -26,6 +26,7 @@ export const createIssueDTO = zod.object({
     ])
     .default("OPEN"),
   priority: zod.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
+  departmentId: zod.string().min(2).max(200),
   attachments: zod
     .array(
       zod
@@ -46,7 +47,7 @@ export const createIssueDTO = zod.object({
     .optional(),
 });
 
-export const updateIssueDTO = zod.object({
+export const updateTicketDTO = zod.object({
   title: zod.string().min(2).max(100).optional(),
   description: zod.string().min(2).max(200).optional(),
   status: zod
@@ -62,9 +63,10 @@ export const updateIssueDTO = zod.object({
       "CLOSED",
     ])
     .optional(),
+  departmentId: zod.string().min(2).max(200).optional(),
   priority: zod.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
 });
 
-export const assignIssueDTO = zod.object({
+export const assignTicketDTO = zod.object({
   assigneeId: zod.string().min(2).max(200).optional(),
 });

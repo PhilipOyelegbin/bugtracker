@@ -1,25 +1,13 @@
-export const createStaffId = () => {
-  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "";
-  const length = 4;
+import { ticketRepo, userRepo } from "../repository/index.js";
 
-  for (let i = 0; i < length; i++) {
-    result += characters.charAt(Math.floor(Math.random() * characters.length));
-  }
-
-  result = "OPERYN-" + result;
+export const createStaffId = async () => {
+  const sequence = (await userRepo.count()) + 1;
+  const result = `OPERYN-${String(sequence).padStart(6, "0")}`;
   return result;
 };
 
-export const createIssueId = () => {
-  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "";
-  const length = 8;
-
-  for (let i = 0; i < length; i++) {
-    result += characters.charAt(Math.floor(Math.random() * characters.length));
-  }
-
-  result = "ISH-" + result;
+export const createTicketId = async () => {
+  const sequence = (await ticketRepo.count()) + 1;
+  const result = `TCK-${String(sequence).padStart(6, "0")}`;
   return result;
 };

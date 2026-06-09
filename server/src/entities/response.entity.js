@@ -22,8 +22,8 @@ import { EntitySchema } from "typeorm";
  *           items:
  *             type: string
  *             example: "https://example.com/attachment1.png"
- *         issue:
- *           $ref: "#/components/schemas/Issue"
+ *         ticket:
+ *           $ref: "#/components/schemas/Ticket"
  *         responder:
  *           $ref: "#/components/schemas/User"
  *         createdAt:
@@ -71,11 +71,11 @@ export const responseEntity = new EntitySchema({
   },
 
   relations: {
-    issue: {
+    ticket: {
       type: "many-to-one",
-      target: "Issue",
+      target: "Ticket",
       joinColumn: {
-        name: "issueId",
+        name: "ticketId",
         referencedColumnName: "id",
       },
     },

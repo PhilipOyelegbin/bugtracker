@@ -11,17 +11,16 @@ import { EntitySchema } from "typeorm";
  *           type: string
  *           format: uuid
  *           example: "123e4567-e89b-12d3-a456-426614174000"
- *         username:
+ *         firstName:
  *           type: string
- *           example: "John Doe"
+ *           example: "John"
+ *         lastName:
+ *           type: string
+ *           example: "Doe"
  *         email:
  *           type: string
  *           format: email
  *           example: "john.doe@example.com"
- *         role:
- *           type: string
- *           enum: ["USER", "SUPPORT", "ADMIN"]
- *           default: "USER"
  *         staffId:
  *           type: string
  *           example: "STF-001"
@@ -34,6 +33,8 @@ import { EntitySchema } from "typeorm";
  *           format: date-time
  *           nullable: true
  *           example: "2023-01-01T00:00:00.000Z"
+ *         role:
+ *           $ref: "#/components/schemas/Role"
  *         department:
  *           $ref: "#/components/schemas/Department"
  *         createdAt:
@@ -55,7 +56,11 @@ export const userEntity = new EntitySchema({
       type: "uuid",
       generated: "uuid",
     },
-    username: {
+    firstName: {
+      type: "varchar",
+      required: true,
+    },
+    lastName: {
       type: "varchar",
       required: true,
     },
@@ -83,11 +88,6 @@ export const userEntity = new EntitySchema({
       index: true,
       required: true,
     },
-    role: {
-      type: "enum",
-      enum: ["USER", "SUPPORT", "ADMIN"],
-      default: "USER",
-    },
     createdAt: {
       type: "timestamp",
       createDate: true,
@@ -99,6 +99,16 @@ export const userEntity = new EntitySchema({
   },
 
   relations: {
+    role: {
+      type: "many-to-one",
+      target: "Role",
+      joinColumn: {
+        name: "roleId",
+        referencedColumnName: "id",
+      },
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
+    },
     department: {
       type: "many-to-one",
       target: "Department",
@@ -106,6 +116,8 @@ export const userEntity = new EntitySchema({
         name: "departmentId",
         referencedColumnName: "id",
       },
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
     },
   },
 });

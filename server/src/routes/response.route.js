@@ -36,7 +36,7 @@ const responseRouter = Router();
  *               response:
  *                 type: string
  *                 example: "Provide the snapshot of the error "
- *               issueId:
+ *               ticketId:
  *                 type: string
  *                 example: "91493f9b-11bf-4e00-b628-2d188334a22e"
  *               note:
@@ -82,17 +82,17 @@ responseRouter.post(
 
 /**
  * @swagger
- * /responses/{issueId}:
+ * /responses/{ticketId}:
  *   get:
- *     summary: Get all responses for an issue
- *     description: Retrieve a list of all responses for an issue based on the issue ID.
+ *     summary: Get all responses for a ticket
+ *     description: Retrieve a list of all responses for a ticket based on the ticket ID.
  *     tags: [Responses]
  *     parameters:
  *       - in: path
- *         name: issueId
+ *         name: ticketId
  *         schema:
  *           type: string
- *         description: The issue id for the responses
+ *         description: The ticket id for the responses
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -108,7 +108,7 @@ responseRouter.post(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Reponses retrieved successfully"
+ *                   example: "Responses retrieved successfully"
  *                 result:
  *                   type: array
  *                   items:
@@ -122,6 +122,6 @@ responseRouter.post(
  *       500:
  *         description: Internal server error
  */
-responseRouter.get("/:issueId", verifyAuth(), getResponse);
+responseRouter.get("/:ticketId", verifyAuth(), getResponse);
 
 export default responseRouter;

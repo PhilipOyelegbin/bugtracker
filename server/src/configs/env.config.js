@@ -2,13 +2,14 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export const env = {
+const env = {
   PORT: Number(process.env.PORT) || 3000,
   NODE_ENV: process.env.NODE_ENV || "development",
   CORS_ORIGIN: process.env.CORS_ORIGIN || "*",
   ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS || "*",
   APP_URL: process.env.APP_URL,
-  ADMIN_NAME: process.env.ADMIN_NAME,
+  ADMIN_FNAME: process.env.ADMIN_FNAME,
+  ADMIN_LNAME: process.env.ADMIN_LNAME,
   ADMIN_EMAIL: process.env.ADMIN_EMAIL,
   ADMIN_PASS: process.env.ADMIN_PASS,
   DB_HOST: process.env.DB_HOST,
@@ -31,3 +32,5 @@ export const env = {
   SLACK_WEBHOOK_URL: process.env.SLACK_WEBHOOK_URL,
   RABBITMQ_URL: process.env.RABBITMQ_URL,
 };
+
+export default env;

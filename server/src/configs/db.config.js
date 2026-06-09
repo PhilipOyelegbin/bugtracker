@@ -1,6 +1,6 @@
 import { DataSource } from "typeorm";
 import log from "../helpers/log.js";
-import { env } from "./env.config.js";
+import env from "./env.config.js";
 
 export const AppDataSource = new DataSource({
   type: "postgres",

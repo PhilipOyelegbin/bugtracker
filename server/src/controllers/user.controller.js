@@ -10,18 +10,27 @@ import {
 
 export async function createUser(req, res) {
   try {
-    const { username, email, password, role, departmentId } = req.body;
-    if (!username || !email || !password || !role || !departmentId) {
+    const { firstName, lastName, email, password, roleId, departmentId } =
+      req.body;
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !password ||
+      !roleId ||
+      !departmentId
+    ) {
       return res
         .status(400)
         .json({ status: false, message: "All fields are required" });
     }
 
     const user = await createUserService({
-      username,
+      firstName,
+      lastName,
       email,
       password,
-      role,
+      roleId,
       departmentId,
     });
 
@@ -29,7 +38,12 @@ export async function createUser(req, res) {
     res.status(201).json({
       status: true,
       message: "Email has been sent to the user with their credentials",
-      result: { id: user.id, username: user.username, email: user.email },
+      result: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+      },
     });
   } catch (error) {
     log("error", `${error.message || "Registration error occurred"}`, req?.ip);
@@ -89,9 +103,10 @@ export async function getUserById(req, res) {
       message: "User profile retrieved successfully",
       result: {
         id: user.id,
-        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
         email: user.email,
-        role: user.role,
+        role: user.role?.name,
         department: user.department?.name,
       },
     });
@@ -117,10 +132,11 @@ export async function updateUser(req, res) {
         .json({ status: false, message: "User ID is required" });
     }
     const updateData = {};
-    if (req.body.username) updateData.username = req.body.username;
+    if (req.body.firstName) updateData.firstName = req.body.firstName;
+    if (req.body.lastName) updateData.lastName = req.body.lastName;
     if (req.body.email) updateData.email = req.body.email;
     if (req.body.password) updateData.password = req.body.password;
-    if (req.body.role) updateData.role = req.body.role;
+    if (req.body.roleId) updateData.roleId = req.body.roleId;
     if (req.body.departmentId) updateData.departmentId = req.body.departmentId;
 
     const updatedUser = await updateUserService(id, updateData);

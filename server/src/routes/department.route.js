@@ -73,7 +73,7 @@ const departmentRouter = Router();
 departmentRouter.post(
   "/",
   verifyAuth(),
-  accessControl(["ADMIN"]),
+  accessControl(["department.create"]),
   validateSchema(createDepartmentDTO),
   createDepartment,
 );
@@ -211,7 +211,7 @@ departmentRouter.get("/:id", verifyAuth(), getDepartmentById);
 departmentRouter.patch(
   "/:id",
   verifyAuth(),
-  accessControl(["ADMIN"]),
+  accessControl(["department.update"]),
   validateSchema(updateDepartmentDTO),
   updateDepartment,
 );
@@ -258,7 +258,7 @@ departmentRouter.patch(
 departmentRouter.delete(
   "/:id",
   verifyAuth(),
-  accessControl(["ADMIN"]),
+  accessControl(["department.delete"]),
   deleteDepartment,
 );
 

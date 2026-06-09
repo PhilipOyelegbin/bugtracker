@@ -1,10 +1,14 @@
 import zod from "zod";
 
 export const createUserDTO = zod.object({
-  username: zod
+  firstName: zod
     .string()
-    .min(2, "Username must be at least 2 characters long")
-    .max(100, "Username must be at most 100 characters long"),
+    .min(2, "First name must be at least 2 characters long")
+    .max(100, "First name must be at most 100 characters long"),
+  lastName: zod
+    .string()
+    .min(2, "Last name must be at least 2 characters long")
+    .max(100, "Last name must be at most 100 characters long"),
   email: zod.string().email("Invalid email address"),
   password: zod
     .string()
@@ -13,14 +17,13 @@ export const createUserDTO = zod.object({
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()-_=+[\]{};':",.<>?\\|])\S{6,}$/,
       "Password must contain at least one uppercase, one lowercase, one number, one special character, and no spaces",
     ),
+  roleId: zod.string(),
   departmentId: zod.string(),
-  role: zod
-    .enum(["USER", "SUPPORT", "ADMIN"], "Role must be either USER or SUPPORT.")
-    .default("USER"),
 });
 
 export const updateUserDTO = zod.object({
-  username: zod.string().optional(),
+  firstName: zod.string().optional(),
+  lastName: zod.string().optional(),
   email: zod.string().email("Invalid email address").optional(),
   password: zod
     .string()
@@ -30,8 +33,6 @@ export const updateUserDTO = zod.object({
       "Password must contain at least one uppercase, one lowercase, one number, one special character, and no spaces",
     )
     .optional(),
+  roleId: zod.string().optional(),
   departmentId: zod.string().optional(),
-  role: zod
-    .enum(["USER", "SUPPORT", "ADMIN"], "Role must be either USER or SUPPORT.")
-    .optional(),
 });

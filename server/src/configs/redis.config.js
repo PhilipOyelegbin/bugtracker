@@ -1,5 +1,5 @@
 import { createClient } from "redis";
-import { env } from "./env.config.js";
+import env from "./env.config.js";
 import log from "../helpers/log.js";
 
 const client = createClient({ url: env.REDIS_URL });

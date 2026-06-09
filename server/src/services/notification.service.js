@@ -1,8 +1,8 @@
-import { env } from "../configs/env.config.js";
+import env from "../configs/env.config.js";
 import { consumeMessageQueue } from "../configs/rabbitmq.config.js";
 import log from "../helpers/log.js";
 
-export async function sendIssueNotification() {
+export async function sendTicketNotification() {
   const mq = await consumeMessageQueue();
   if (!mq) {
     log("info", "No messages received from the queue.");
@@ -21,7 +21,11 @@ export async function sendIssueNotification() {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      text: `:mega: "New Issue Alert"\n\nDescription: ${mq?.response || mq?.description}`,
+      text: `
+      :mega: New Ticket Alert\n\n
+      Department: ${mq?.department.name}\n\n
+      Description: ${mq?.response || mq?.description}
+      `,
     }),
   });
 

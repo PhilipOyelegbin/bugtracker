@@ -1,15 +1,12 @@
-import { userEntity } from "../entities/user.entity.js";
 import * as argon from "argon2";
 import { generateToken } from "../configs/jwt.config.js";
 import { createToken } from "../helpers/generateToken.js";
-import { AppDataSource } from "../configs/db.config.js";
 import sendMail from "../configs/mail.config.js";
-import { env } from "../configs/env.config.js";
+import env from "../configs/env.config.js";
 import { MoreThan } from "typeorm";
 import client from "../configs/redis.config.js";
 import log from "../helpers/log.js";
-
-const userRepo = AppDataSource.getRepository(userEntity);
+import { userRepo } from "../repository/index.js";
 
 export async function loginUserService(userData) {
   const { email, password } = userData;
@@ -48,7 +45,7 @@ export async function forgotPasswordService(email) {
   existingUser.resetExpireIn = new Date(Date.now() + 1800000); // 30 minutes
 
   const message = `
-  <p>Dear ${existingUser.username},</p>
+  <p>Dear ${existingUser.firstName},</p>
   <p>You have requested to reset your password. Please click the link below to reset your password:</p>
   <p><a href="${env.APP_URL}/reset-password?token=${existingUser.resetToken}">Reset Password</a></p>
   <p>This link will expire in 30 minutes.</p>

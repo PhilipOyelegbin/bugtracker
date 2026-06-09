@@ -1,38 +1,47 @@
-import { AppDataSource } from "../configs/db.config.js";
-import { userEntity } from "../entities/user.entity.js";
+import { userRepo } from "../repository/index.js";
 
-const userRepo = AppDataSource.getRepository(userEntity);
-
-const accessControl = (allowedRoles) => {
+const accessControl = (requiredPermissions = []) => {
   return async (req, res, next) => {
-    if (!req.user || !req.user.sub) {
+    if (!req.user?.sub) {
       return res.status(401).json({
         status: false,
-        message: "Unauthorized: user not authenticated",
+        message: "Unauthorized",
       });
     }
 
-    const user = await userRepo.findOne({ where: { id: req.user.sub } });
-    if (!user) {
-      return res
-        .status(401)
-        .json({ status: false, message: "Unauthorized: user not found" });
-    }
-
-    if (!user.role) {
-      return res
-        .status(403)
-        .json({ status: false, message: "Access denied: no role assigned" });
-    }
-
-    if (allowedRoles.includes(user.role)) {
-      return next();
-    }
-
-    return res.status(403).json({
-      status: false,
-      message: "Access denied: insufficient permissions",
+    const user = await userRepo.findOne({
+      where: { id: req.user.sub },
+      relations: {
+        role: {
+          rolePermissions: {
+            permission: true,
+          },
+        },
+      },
     });
+
+    if (!user) {
+      return res.status(401).json({
+        status: false,
+        message: "User not found",
+      });
+    }
+
+    const permissions =
+      user.role?.rolePermissions?.map((rp) => rp.permission.key) ?? [];
+
+    const hasPermission = requiredPermissions.every((permission) =>
+      permissions.includes(permission),
+    );
+
+    if (!hasPermission) {
+      return res.status(403).json({
+        status: false,
+        message: "Access denied",
+      });
+    }
+
+    next();
   };
 };
 

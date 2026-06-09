@@ -34,13 +34,13 @@ export async function createResponse(req, res) {
 
 export async function getResponse(req, res) {
   try {
-    const { issueId } = req.params;
-    if (!issueId) {
+    const { ticketId } = req.params;
+    if (!ticketId) {
       return res
         .status(400)
-        .json({ status: false, message: "Issue ID is required" });
+        .json({ status: false, message: "Ticket ID is required" });
     }
-    const replies = await getResponseService(issueId);
+    const replies = await getResponseService(ticketId);
 
     res.status(200).json({
       status: true,

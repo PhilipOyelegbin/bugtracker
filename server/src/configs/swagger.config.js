@@ -1,5 +1,5 @@
 import swaggerJsdoc from "swagger-jsdoc";
-import { env } from "./env.config.js";
+import env from "./env.config.js";
 
 // Swagger definition
 const swaggerOptions = {

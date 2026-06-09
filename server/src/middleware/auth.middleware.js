@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { env } from "../configs/env.config.js";
+import env from "../configs/env.config.js";
 import client from "../configs/redis.config.js";
 
 const verifyAuth = () => {

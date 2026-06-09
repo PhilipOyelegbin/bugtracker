@@ -4,7 +4,7 @@ import { EntitySchema } from "typeorm";
  * @swagger
  * components:
  *   schemas:
- *     Issue:
+ *     Ticket:
  *       type: object
  *       properties:
  *         id:
@@ -17,9 +17,9 @@ import { EntitySchema } from "typeorm";
  *         description:
  *           type: string
  *           example: "This is a sample issue"
- *         issueId:
+ *         ticketId:
  *           type: string
- *           example: "ISH-123456"
+ *           example: "TCK-123456"
  *         priority:
  *           type: string
  *           enum: ["LOW", "MEDIUM", "HIGH"]
@@ -33,6 +33,8 @@ import { EntitySchema } from "typeorm";
  *           items:
  *             type: string
  *             example: "https://example.com/attachment1.png"
+ *         department:
+ *           $ref: "#/components/schemas/Department"
  *         reporter:
  *           $ref: "#/components/schemas/User"
  *         assignee:
@@ -46,9 +48,9 @@ import { EntitySchema } from "typeorm";
  *           format: date-time
  *           example: "2023-01-01T00:00:00.000Z"
  */
-export const issueEntity = new EntitySchema({
-  name: "Issue",
-  tableName: "issues",
+export const ticketEntity = new EntitySchema({
+  name: "Ticket",
+  tableName: "tickets",
 
   columns: {
     id: {
@@ -64,7 +66,7 @@ export const issueEntity = new EntitySchema({
       type: "varchar",
       required: true,
     },
-    issueId: {
+    ticketId: {
       type: "varchar",
       unique: true,
       required: true,
@@ -107,6 +109,15 @@ export const issueEntity = new EntitySchema({
   },
 
   relations: {
+    department: {
+      type: "many-to-one",
+      target: "Department",
+      joinColumn: {
+        name: "departmentId",
+        referencedColumnName: "id",
+      },
+      onUpdate: "CASCADE",
+    },
     reporter: {
       type: "many-to-one",
       target: "User",
@@ -122,6 +133,7 @@ export const issueEntity = new EntitySchema({
         name: "assigneeId",
         referencedColumnName: "id",
       },
+      onUpdate: "CASCADE",
     },
   },
 });

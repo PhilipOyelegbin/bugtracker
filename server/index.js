@@ -3,7 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec, swaggerUiOptions } from "./src/configs/swagger.config.js";
-import { env } from "./src/configs/env.config.js";
+import env from "./src/configs/env.config.js";
 import router from "./src/routes/route.js";
 import { connectDB } from "./src/configs/db.config.js";
 import seed from "./src/seed/seed.js";

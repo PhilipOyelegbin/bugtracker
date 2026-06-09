@@ -1,6 +1,6 @@
 import multer from "multer";
 import s3Client from "../configs/s3.config.js";
-import { env } from "../configs/env.config.js";
+import env from "../configs/env.config.js";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 
 export const fileUpload = multer({

@@ -37,19 +37,21 @@ const userRoute = Router();
  *           schema:
  *             type: object
  *             properties:
- *               username:
+ *               firstName:
  *                 type: string
- *                 example: "john doe"
+ *                 example: "John"
+ *               lastName:
+ *                 type: string
+ *                 example: "Doe"
  *               email:
  *                 type: string
  *                 example: "john.doe@example.com"
  *               password:
  *                 type: string
  *                 example: "securepassword"
- *               role:
+ *               roleId:
  *                 type: string
- *                 enum: ["USER", "SUPPORT", "ADMIN"]
- *                 example: "USER"
+ *                 example: "hkj234h-234h-234h-234h"
  *               departmentId:
  *                 type: string
  *                 example: "hkj234h-234h-234h-234h"
@@ -81,7 +83,7 @@ const userRoute = Router();
 userRoute.post(
   "/",
   verifyAuth(),
-  accessControl(["ADMIN"]),
+  accessControl(["user.create"]),
   validateSchema(createUserDTO),
   createUser,
 );
@@ -120,12 +122,7 @@ userRoute.post(
  *       500:
  *         description: Internal server error
  */
-userRoute.get(
-  "/",
-  verifyAuth(),
-  accessControl(["SUPPORT", "ADMIN"]),
-  getAllUsers,
-);
+userRoute.get("/", verifyAuth(), getAllUsers);
 
 /**
  * @swagger
@@ -206,12 +203,7 @@ userRoute.get("/me", verifyAuth(), getProfile);
  *       500:
  *         description: Internal server error
  */
-userRoute.get(
-  "/:id",
-  verifyAuth(),
-  accessControl(["SUPPORT", "ADMIN"]),
-  getUserById,
-);
+userRoute.get("/:id", verifyAuth(), accessControl(["user.read"]), getUserById);
 
 /**
  * @swagger
@@ -236,19 +228,21 @@ userRoute.get(
  *           schema:
  *             type: object
  *             properties:
- *               username:
+ *               firstName:
  *                 type: string
- *                 example: "john doe"
+ *                 example: "John"
+ *               lastName:
+ *                 type: string
+ *                 example: "Doe"
  *               email:
  *                 type: string
  *                 example: "john.doe@example.com"
  *               password:
  *                 type: string
  *                 example: "securepassword"
- *               role:
+ *               roleId:
  *                 type: string
- *                 enum: ["USER", "SUPPORT", "ADMIN"]
- *                 example: "USER"
+ *                 example: "hkj234h-234h-234h-234h"
  *               departmentId:
  *                 type: string
  *                 example: "hkj234h-234h-234h-234h"
@@ -282,7 +276,7 @@ userRoute.get(
 userRoute.patch(
   "/:id",
   verifyAuth(),
-  accessControl(["ADMIN"]),
+  accessControl(["user.update"]),
   validateSchema(updateUserDTO),
   updateUser,
 );
@@ -330,6 +324,11 @@ userRoute.patch(
  *       500:
  *         description: Internal server error
  */
-userRoute.delete("/:id", verifyAuth(), accessControl(["ADMIN"]), deleteUser);
+userRoute.delete(
+  "/:id",
+  verifyAuth(),
+  accessControl(["user.delete"]),
+  deleteUser,
+);
 
 export default userRoute;

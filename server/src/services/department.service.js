@@ -1,7 +1,4 @@
-import { AppDataSource } from "../configs/db.config.js";
-import { departmentEntity } from "../entities/department.entity.js";
-
-const departmentRepo = AppDataSource.getRepository(departmentEntity);
+import { departmentRepo } from "../repository/index.js";
 
 export const createDepartmentService = async (departmentData) => {
   const existingDepartment = await departmentRepo.findOne({

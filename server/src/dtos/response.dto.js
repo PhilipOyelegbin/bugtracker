@@ -11,7 +11,7 @@ const ALLOWED_TYPES = [
 
 export const createResponseDTO = zod.object({
   response: zod.string().min(2).max(250),
-  issueId: zod.string().min(2).max(100),
+  ticketId: zod.string().min(2).max(100),
   note: zod.string().max(100).optional(),
   attachments: zod
     .array(

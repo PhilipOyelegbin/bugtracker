@@ -1,5 +1,5 @@
 import { Client } from "postmark";
-import { env } from "./env.config.js";
+import env from "./env.config.js";
 
 const client = new Client(`${env.POSTMARK_API_KEY}`);
 

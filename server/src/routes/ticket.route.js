@@ -1,40 +1,40 @@
 import { Router } from "express";
 import {
-  assignIssue,
-  createIssue,
-  deleteIssue,
-  getAllIssues,
-  getIssueById,
-  getMyIssues,
-  unassignIssue,
-  updateIssue,
-} from "../controllers/issue.controller.js";
+  assignTicket,
+  createTicket,
+  deleteTicket,
+  getAllTickets,
+  getMyTickets,
+  getTicketById,
+  unassignTicket,
+  updateTicket,
+} from "../controllers/ticket.controller.js";
 import verifyAuth from "../middleware/auth.middleware.js";
 import accessControl from "../middleware/accessControl.middleware.js";
 import validateSchema from "../middleware/validateSchema.middleware.js";
 import {
-  assignIssueDTO,
-  createIssueDTO,
-  updateIssueDTO,
-} from "../dtos/issue.dto.js";
+  assignTicketDTO,
+  createTicketDTO,
+  updateTicketDTO,
+} from "../dtos/ticket.dto.js";
 import { fileUpload } from "../helpers/fileUpload.js";
 
-const issueRouter = Router();
+const ticketRouter = Router();
 
 /**
  * @swagger
  * tags:
- *   name: Issues
- *   description: Issue management endpoints
+ *   name: Tickets
+ *   description: Ticket management endpoints
  */
 
 /**
  * @swagger
- * /issues:
+ * /tickets:
  *   post:
- *     summary: Create a new issue
- *     description: Create a new issue with the provided details.
- *     tags: [Issues]
+ *     summary: Create a new ticket
+ *     description: Create a new ticket with the provided details.
+ *     tags: [Tickets]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -50,6 +50,9 @@ const issueRouter = Router();
  *               description:
  *                 type: string
  *                 example: "Users cannot log in using their credentials"
+ *               departmentId:
+ *                 type: string
+ *                 example: "department-id-123"
  *               priority:
  *                 type: enum
  *                 enum: [LOW, MEDIUM, HIGH]
@@ -61,7 +64,7 @@ const issueRouter = Router();
  *                   format: binary
  *     responses:
  *       201:
- *         description: Successful issue creation
+ *         description: Successful ticket creation
  *         content:
  *           application/json:
  *             schema:
@@ -72,7 +75,7 @@ const issueRouter = Router();
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue created successfully"
+ *                   example: "Ticket created successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -84,22 +87,22 @@ const issueRouter = Router();
  *       500:
  *         description: Internal server error
  */
-issueRouter.post(
+ticketRouter.post(
   "/",
   verifyAuth(),
-  accessControl(["USER"]),
+  accessControl(["ticket.create"]),
   fileUpload.array("attachments", 5),
-  validateSchema(createIssueDTO),
-  createIssue,
+  validateSchema(createTicketDTO),
+  createTicket,
 );
 
 /**
  * @swagger
- * /issues:
+ * /tickets:
  *   get:
- *     summary: Get all issues
- *     description: Retrieve a list of all paginated issues.
- *     tags: [Issues]
+ *     summary: Get all tickets
+ *     description: Retrieve a list of all paginated tickets.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: query
  *         name: page
@@ -112,34 +115,39 @@ issueRouter.post(
  *         schema:
  *           type: integer
  *           default: 10
- *         description: The number of issues to return per page
+ *         description: The number of tickets to return per page
  *       - in: query
  *         name: status
  *         schema:
  *           type: string
  *           enum: [OPEN, IN_PROGRESS, AWAITING_USER_FEEDBACK, ON_HOLD, ESCALATED, ANSWERED, RESOLVED, CLOSED]
- *         description: Filter issues by status
+ *         description: Filter tickets by status
  *       - in: query
  *         name: priority
  *         schema:
  *           type: string
  *           enum: [LOW, MEDIUM, HIGH]
- *         description: Filter issues by priority
+ *         description: Filter tickets by priority
  *       - in: query
- *         name: issueId
+ *         name: ticketId
  *         schema:
  *           type: string
- *         description: Filter issues by issue ID
+ *         description: Filter tickets by ticket ID
+ *       - in: query
+ *         name: departmentId
+ *         schema:
+ *           type: string
+ *         description: Filter tickets by department ID
  *       - in: query
  *         name: title
  *         schema:
  *           type: string
- *         description: Filter issues by title (partial match)
+ *         description: Filter tickets by title (partial match)
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Successful issue retrieval
+ *         description: Successful ticket retrieval
  *         content:
  *           application/json:
  *             schema:
@@ -150,7 +158,7 @@ issueRouter.post(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue retrieved successfully"
+ *                   example: "Ticket retrieved successfully"
  *                 result:
  *                   type: array
  *                   items:
@@ -164,20 +172,20 @@ issueRouter.post(
  *       500:
  *         description: Internal server error
  */
-issueRouter.get(
+ticketRouter.get(
   "/",
   verifyAuth(),
-  accessControl(["SUPPORT", "ADMIN"]),
-  getAllIssues,
+  accessControl(["ticket.read"]),
+  getAllTickets,
 );
 
 /**
  * @swagger
- * /issues/me:
+ * /tickets/me:
  *   get:
- *     summary: Get issues for the current user
- *     description: Retrieve all issues assigned to the current user.
- *     tags: [Issues]
+ *     summary: Get tickets for the current user
+ *     description: Retrieve all tickets created by or assigned to the current user.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: query
  *         name: page
@@ -190,12 +198,18 @@ issueRouter.get(
  *         schema:
  *           type: integer
  *           default: 10
- *         description: The number of issues to return per page
+ *         description: The number of tickets to return per page
+ *       - in: query
+ *         name: assigned
+ *         schema:
+ *           type: boolean
+ *           default: true
+ *         description: Filter tickets assigned to me
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Successful issue retrieval
+ *         description: Successful ticket retrieval
  *         content:
  *           application/json:
  *             schema:
@@ -206,7 +220,7 @@ issueRouter.get(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue retrieved successfully"
+ *                   example: "Ticket retrieved successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -218,27 +232,32 @@ issueRouter.get(
  *       500:
  *         description: Internal server error
  */
-issueRouter.get("/me", verifyAuth(), accessControl(["USER"]), getMyIssues);
+ticketRouter.get(
+  "/me",
+  verifyAuth(),
+  accessControl(["ticket.read"]),
+  getMyTickets,
+);
 
 /**
  * @swagger
- * /issues/{id}:
+ * /tickets/{id}:
  *   get:
- *     summary: Get issue by ID
- *     description: Retrieve an issue by its ID.
- *     tags: [Issues]
+ *     summary: Get ticket by ID
+ *     description: Retrieve a ticket by its ID.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: path
  *         name: id
  *         schema:
  *           type: string
  *         required: true
- *         description: The ID of the issue to retrieve
+ *         description: The ID of the ticket to retrieve
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Successful issue retrieval
+ *         description: Successful ticket retrieval
  *         content:
  *           application/json:
  *             schema:
@@ -249,7 +268,7 @@ issueRouter.get("/me", verifyAuth(), accessControl(["USER"]), getMyIssues);
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue retrieved successfully"
+ *                   example: "Ticket retrieved successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -261,22 +280,22 @@ issueRouter.get("/me", verifyAuth(), accessControl(["USER"]), getMyIssues);
  *       500:
  *         description: Internal server error
  */
-issueRouter.get("/:id", verifyAuth(), getIssueById);
+ticketRouter.get("/:id", verifyAuth(), getTicketById);
 
 /**
  * @swagger
- * /issues/update/{id}:
+ * /tickets/update/{id}:
  *   patch:
- *     summary: Update an existing issue
- *     description: Update an existing issue with the provided details. Only support staff and admins can update issues.
- *     tags: [Issues]
+ *     summary: Update an existing ticket
+ *     description: Update an existing ticket with the provided details. Only user with "ticket.update" permission can update ticket.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: path
  *         name: id
  *         schema:
  *           type: string
  *         required: true
- *         description: The ID of the issue to update
+ *         description: The ID of the ticket to update
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -292,6 +311,9 @@ issueRouter.get("/:id", verifyAuth(), getIssueById);
  *               description:
  *                 type: string
  *                 example: "Users cannot log in using their credentials"
+ *               departmentId:
+ *                 type: string
+ *                 example: "department-id-123"
  *               priority:
  *                 type: enum
  *                 enum: [LOW, MEDIUM, HIGH]
@@ -302,7 +324,7 @@ issueRouter.get("/:id", verifyAuth(), getIssueById);
  *                 example: "OPEN"
  *     responses:
  *       200:
- *         description: Successful issue update
+ *         description: Successful ticket update
  *         content:
  *           application/json:
  *             schema:
@@ -313,7 +335,7 @@ issueRouter.get("/:id", verifyAuth(), getIssueById);
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue updated successfully"
+ *                   example: "Ticket updated successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -325,28 +347,28 @@ issueRouter.get("/:id", verifyAuth(), getIssueById);
  *       500:
  *         description: Internal server error
  */
-issueRouter.patch(
+ticketRouter.patch(
   "/update/:id",
   verifyAuth(),
-  accessControl(["SUPPORT", "ADMIN"]),
-  validateSchema(updateIssueDTO),
-  updateIssue,
+  accessControl(["ticket.update"]),
+  validateSchema(updateTicketDTO),
+  updateTicket,
 );
 
 /**
  * @swagger
- * /issues/assign/{id}:
+ * /tickets/assign/{id}:
  *   patch:
- *     summary: Assign an issue to a user
- *     description: Assign an existing issue to a user. Only support staff and admins can assign issues.
- *     tags: [Issues]
+ *     summary: Assign a ticket to a user
+ *     description: Assign an existing ticket to a user. Only user with "ticket.assign" permission can assign tickets.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: path
  *         name: id
  *         schema:
  *           type: string
  *         required: true
- *         description: The ID of the issue to assign
+ *         description: The ID of the ticket to assign
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -356,12 +378,12 @@ issueRouter.patch(
  *           schema:
  *             type: object
  *             properties:
- *               assignee:
+ *               assigneeId:
  *                 type: string
- *                 example: "assignee_id_123"
+ *                 example: "assignee-id-123"
  *     responses:
  *       200:
- *         description: Successful issue assignment
+ *         description: Successful ticket assignment
  *         content:
  *           application/json:
  *             schema:
@@ -372,7 +394,7 @@ issueRouter.patch(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue assigned successfully"
+ *                   example: "Ticket assigned successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -384,33 +406,33 @@ issueRouter.patch(
  *       500:
  *         description: Internal server error
  */
-issueRouter.patch(
+ticketRouter.patch(
   "/assign/:id",
   verifyAuth(),
-  accessControl(["SUPPORT", "ADMIN"]),
-  validateSchema(assignIssueDTO),
-  assignIssue,
+  accessControl(["ticket.assign"]),
+  validateSchema(assignTicketDTO),
+  assignTicket,
 );
 
 /**
  * @swagger
- * /issues/unassign/{id}:
+ * /tickets/unassign/{id}:
  *   patch:
- *     summary: Unassign an issue from a user
- *     description: Unassign an existing issue from a user. Only support staff and admins can unassign issues.
- *     tags: [Issues]
+ *     summary: Unassign a ticket from a user
+ *     description: Unassign an existing ticket from a user. Only users with "ticket.assign" permission can unassign tickets.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: path
  *         name: id
  *         schema:
  *           type: string
  *         required: true
- *         description: The ID of the issue to unassign
+ *         description: The ID of the ticket to unassign
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Successful issue unassignment
+ *         description: Successful ticket unassignment
  *         content:
  *           application/json:
  *             schema:
@@ -421,7 +443,7 @@ issueRouter.patch(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue unassigned successfully"
+ *                   example: "Ticket unassigned successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -433,32 +455,32 @@ issueRouter.patch(
  *       500:
  *         description: Internal server error
  */
-issueRouter.patch(
+ticketRouter.patch(
   "/unassign/:id",
   verifyAuth(),
-  accessControl(["SUPPORT", "ADMIN"]),
-  unassignIssue,
+  accessControl(["ticket.assign"]),
+  unassignTicket,
 );
 
 /**
  * @swagger
- * /issues/{id}:
+ * /tickets/{id}:
  *   delete:
- *     summary: Delete an existing issue
- *     description: Delete an existing issue with the provided details. Only admins can delete issues.
- *     tags: [Issues]
+ *     summary: Delete an existing ticket
+ *     description: Delete an existing ticket with the provided details. Only user with "ticket.delete" permission can delete tickets.
+ *     tags: [Tickets]
  *     parameters:
  *       - in: path
  *         name: id
  *         schema:
  *           type: string
  *         required: true
- *         description: The ID of the issue to delete
+ *         description: The ID of the ticket to delete
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Successful issue deletion
+ *         description: Successful ticket deletion
  *         content:
  *           application/json:
  *             schema:
@@ -469,7 +491,7 @@ issueRouter.patch(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Issue deleted successfully"
+ *                   example: "Ticket deleted successfully"
  *                 result:
  *                   type: object
  *       400:
@@ -481,6 +503,11 @@ issueRouter.patch(
  *       500:
  *         description: Internal server error
  */
-issueRouter.delete("/:id", verifyAuth(), accessControl(["ADMIN"]), deleteIssue);
+ticketRouter.delete(
+  "/:id",
+  verifyAuth(),
+  accessControl(["ticket.delete"]),
+  deleteTicket,
+);
 
-export default issueRouter;
+export default ticketRouter;
