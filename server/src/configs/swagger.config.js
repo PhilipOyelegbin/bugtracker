@@ -8,17 +8,22 @@ const swaggerOptions = {
     info: {
       title: "Operyn API",
       version: "1.0.0",
-      description: "API documentation for operyn application",
+      description:
+        "Operyn is a modern Enterprise Internal Ticketing System (EITS) that centralizes internal service requests, issue management, approvals, and operational workflows across departments.",
       contact: {
         name: "Philip Oyelegbin",
-        email: "info@philipoeyelgbin.com.ng",
-        url: "https://philipoeyelgbin.com.ng",
+        email: "info@philip.oyelegbin.com.ng",
+        url: "https://philip.oyelegbin.com.ng",
       },
     },
     servers: [
       {
         url: `http://localhost:${env.PORT}/api/v1`,
         description: "Development server",
+      },
+      {
+        url: `https://operyn.vercel.app/api/v1`,
+        description: "Staging server",
       },
     ],
     components: {

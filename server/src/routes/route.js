@@ -5,6 +5,7 @@ import authRoute from "./auth.route.js";
 import ticketRouter from "./ticket.route.js";
 import responseRouter from "./response.route.js";
 import rbacRouter from "./rbac.route.js";
+import analysisRouter from "./analysis.route.js";
 
 const router = Router();
 
@@ -57,5 +58,6 @@ router.use("/departments", departmentRouter);
 router.use("/users", userRoute);
 router.use("/tickets", ticketRouter);
 router.use("/responses", responseRouter);
+router.use("/analysis", analysisRouter);
 
 export default router;

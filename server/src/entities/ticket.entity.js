@@ -26,7 +26,7 @@ import { EntitySchema } from "typeorm";
  *           default: "MEDIUM"
  *         status:
  *           type: string
- *           enum: ["OPEN", "IN_PROGRESS", "AWAITING_USER_FEEDBACK", "ON_HOLD", "ESCALATED", "ANSWERED", "RESOLVED", "CLOSED"]
+ *           enum: ["OPEN", "PENDING", "IN_PROGRESS", "AWAITING_APPROVAL", "ESCALATED", "RESOLVED", "CLOSED", "REOPENED"]
  *           default: "OPEN"
  *         attachments:
  *           type: array
@@ -80,14 +80,13 @@ export const ticketEntity = new EntitySchema({
       type: "enum",
       enum: [
         "OPEN",
+        "PENDING",
         "IN_PROGRESS",
-        "AWAITING_USER_FEEDBACK",
-        "USER_REPLY",
-        "ON_HOLD",
+        "AWAITING_APPROVAL",
         "ESCALATED",
-        "ANSWERED",
         "RESOLVED",
         "CLOSED",
+        "REOPENED",
       ],
       default: "OPEN",
     },

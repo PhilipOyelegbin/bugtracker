@@ -32,13 +32,13 @@ export async function createResponseService(userId, bodyData) {
   if (user && user.role.name === "EMPLOYEE") {
     await ticketRepo.save({
       ...existingTicket,
-      status: "USER_REPLY",
+      status: "REOPENDED",
     });
     await createMessageQueue(JSON.stringify(newResponse));
   } else {
     await ticketRepo.save({
       ...existingTicket,
-      status: "ANSWERED",
+      status: "RESOLVED",
     });
   }
 

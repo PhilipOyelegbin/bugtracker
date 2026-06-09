@@ -120,7 +120,7 @@ ticketRouter.post(
  *         name: status
  *         schema:
  *           type: string
- *           enum: [OPEN, IN_PROGRESS, AWAITING_USER_FEEDBACK, ON_HOLD, ESCALATED, ANSWERED, RESOLVED, CLOSED]
+ *           enum: [OPEN, PENDING, IN_PROGRESS, AWAITING_APPROVAL, ESCALATED, RESOLVED, CLOSED, REOPENED]
  *         description: Filter tickets by status
  *       - in: query
  *         name: priority
@@ -320,8 +320,8 @@ ticketRouter.get("/:id", verifyAuth(), getTicketById);
  *                 example: "LOW"
  *               status:
  *                 type: enum
- *                 enum: [OPEN, IN_PROGRESS, AWAITING_USER_FEEDBACK, USER_REPLY, ON_HOLD, ESCALATED, ANSWERED, RESOLVED, CLOSED]
- *                 example: "OPEN"
+ *                 enum: [OPEN, PENDING, IN_PROGRESS, AWAITING_APPROVAL, ESCALATED, RESOLVED, CLOSED, REOPENED]
+ *                 example: "AWAITING_APPROVAL"
  *     responses:
  *       200:
  *         description: Successful ticket update

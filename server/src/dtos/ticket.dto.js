@@ -15,14 +15,13 @@ export const createTicketDTO = zod.object({
   status: zod
     .enum([
       "OPEN",
+      "PENDING",
       "IN_PROGRESS",
-      "AWAITING_USER_FEEDBACK",
-      "USER_REPLY",
-      "ON_HOLD",
+      "AWAITING_APPROVAL",
       "ESCALATED",
-      "ANSWERED",
       "RESOLVED",
       "CLOSED",
+      "REOPENED",
     ])
     .default("OPEN"),
   priority: zod.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
@@ -53,14 +52,13 @@ export const updateTicketDTO = zod.object({
   status: zod
     .enum([
       "OPEN",
+      "PENDING",
       "IN_PROGRESS",
-      "AWAITING_USER_FEEDBACK",
-      "USER_REPLY",
-      "ON_HOLD",
+      "AWAITING_APPROVAL",
       "ESCALATED",
-      "ANSWERED",
       "RESOLVED",
       "CLOSED",
+      "REOPENED",
     ])
     .optional(),
   departmentId: zod.string().min(2).max(200).optional(),
